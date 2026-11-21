@@ -248,3 +248,23 @@ def test_tagging_switch_cross_section_and_asymmetry(model):
 def test_tagging_switch_rejects_bad_value():
     with pytest.raises(ValueError):
         TaggedDIS("AV18", tagged="proton")
+
+
+def test_parallel_beam_polarization_signs():
+    """Parallel axis N = -l: its transverse part is opposite to l_T, so phi_N = pi.
+
+    Checks against Cosyn & Weiss, PRC 102, 065204 (2020), Eqs. (3.51) and (3.53b)
+    (with the sign correction of (3.53b)): for Lambda = +1,
+    S_L = (1 + g^2 y/2)/sqrt(1+g^2), S_T cos phi_S = -g sqrt(1-y-g^2y^2/4)/sqrt(1+g^2),
+    T_LT cos phi_TL = (1/2) S_L S_T cos phi_S < 0.
+    """
+    kin = Kinematics.from_y(np.array([0.1, 0.3]), np.array([2.0, 5.0]), 0.6)
+    g, y = kin.gamma, kin.y
+    pol = Polarization.beam(kin, "parallel", Pz=1.0, Pzz=1.0)
+    root = np.sqrt(1 - y - g * g * y * y / 4)
+    SL = (1 + g * g * y / 2) / np.sqrt(1 + g * g)
+    STc = -g * root / np.sqrt(1 + g * g)
+    assert np.allclose(pol.SL, SL)
+    assert np.allclose(pol.ST * np.cos(pol.phi_S), STc)
+    assert np.allclose(pol.TLT * np.cos(pol.phi_TL), 0.5 * SL * STc)
+    assert np.all(pol.TLT * np.cos(pol.phi_TL) < 0)

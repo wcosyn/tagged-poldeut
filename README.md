@@ -115,7 +115,8 @@ whichever is which. arXiv:2603.23700 writes all formulas for proton tagging (Eq.
   limit $\alpha_p<2-x$ gives zero outside it, and unphysical y gives zero cross section.
 * **λₑ = ±½** enters as 2λₑ (arXiv:2603.23699). Polarization angles are measured relative to the
   lepton plane. `Polarization.beam(...)` implements arXiv:2603.23699 Sec. V A, with exact γ unless
-  `dis_limit=True`.
+  `dis_limit=True`. For parallel polarization it uses φ_N = π, not the φ_N = 0 printed in the published
+  Eq. (5.7b); see issue 8 below.
 * **Structure functions:** arXiv:2603.23700's IA expressions (5.12), (5.14)–(5.16), (5.26)–(5.27)
   are used verbatim, including the power-suppressed ones (arXiv:2603.23700 calls these rough
   estimates). T-odd structures are zero in the IA.
@@ -427,7 +428,7 @@ The comparison with the 2009 fits is in `notebooks/inclusive.ipynb`, section 7.
 
 ## Issues found in existing material while porting
 
-All items except 5 are fixed in the arXiv replacements of both papers, prepared on 2026-11-21 and not yet posted.
+All items except 5 are fixed in the arXiv replacements (item 8 also in the code) of both papers, prepared on 2026-11-21 and not yet posted.
 Items 1 and 2 are also fixed in the plot scripts, the C++ and the data. The published PRC versions
 (Phys. Rev. C 114, 025201/025202) still contain all of them. The status of each fix is in
 [docs/DEVELOPMENT_NOTES.md](docs/DEVELOPMENT_NOTES.md#status-of-fixes).
@@ -463,3 +464,12 @@ Items 1 and 2 are also fixed in the plot scripts, the C++ and the data. The publ
    angles φ_{T∥}, φ_{T⊥}. Its T_TT angles did not match the master formula, and F_[LT_LT]^sin(φ_p−φ_TL) was missing.
    All of these structures are zero in the IA (and here), so no number is affected. *Fixed in the arXiv
    replacement:* the list now matches arXiv:2603.23699.
+8. **arXiv:2603.23699 Eq. (5.7b), parallel polarization: φ_N = 0 should be φ_N = π.** N = −l̂ has a
+   transverse component opposite to l_T, which is the x axis. `Polarization.beam_axis_angles` had copied φ_N = 0,
+   which gave S_T cos φ_S > 0 and T_LT cos φ_TL > 0 for Λ = +1 in the "parallel" setup.
+   **Fixed in the code on 2026-11-21**, with a regression test against Cosyn & Weiss, PRC 102, 065204 (2020),
+   Eqs. (3.51b) and (3.53b). Effect: only at finite γ, in the S_T and T_LT terms of `reduced_cross_section`,
+   `dsigma` and `vector_asymmetry`/`tensor_asymmetry` for orientation "parallel" (relative size O(γ));
+   nothing changes with `dis_limit=True` or for "perp". The paper figures don't use this code path.
+   The arXiv replacement of 2603.23699 also fixes (4.46c), (4.47d) and (5.16), and adds a note that
+   2020 Eq. (3.65) D_∥[UT_LT] needs an overall minus sign. taggedpd doesn't use any of these.

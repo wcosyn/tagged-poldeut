@@ -180,7 +180,11 @@ class Polarization:
         r"""(theta_N, phi_N) of the polarization axis for beam-referenced setups.
 
         ``"parallel"``: N opposite to the incoming lepton momentum in the deuteron
-        rest frame (Lambda = +1 means spin opposite to the beam).
+        rest frame (Lambda = +1 means spin opposite to the beam). Its transverse
+        component is opposite to l_T (the x axis), so phi_N = pi. The published
+        arXiv:2603.23699 Eq. (5.7b) says phi_N = 0; that is a typo, corrected in the
+        arXiv replacement. With phi_N = pi, S_T cos(phi_S) < 0 and T_LT cos(phi_TL) < 0,
+        as in Cosyn & Weiss, PRC 102, 065204 (2020), Eqs. (3.51b) and (3.53b) (sign-corrected).
         ``"perp"``: N perpendicular to the beam, at angle psi_N from the lepton
         plane (arXiv:2603.23699 Fig. 2). Uses kin.gamma (0 in the DIS limit) and kin.y.
         """
@@ -190,7 +194,7 @@ class Polarization:
         if orientation == "parallel":
             cos_t = (1 + g * g * y / 2) / norm
             sin_t = g * root / norm
-            return np.arctan2(sin_t, cos_t), 0.0 * cos_t
+            return np.arctan2(sin_t, cos_t), np.pi + 0.0 * cos_t
         if orientation in ("perp", "perpendicular"):
             cos_t = g * root / norm * np.cos(psi_N)
             st_cp = (1 + g * g * y / 2) / norm * np.cos(psi_N)

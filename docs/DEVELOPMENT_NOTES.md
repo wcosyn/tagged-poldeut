@@ -108,6 +108,13 @@ These affected the draft of arXiv:2603.23700 (found before publication).
    sin(3φ_p−φ_T⊥), where arXiv:2603.23699 has sin(φ_p−2φ_TT), sin(2φ_p−2φ_TT), sin(3φ_p−2φ_TT), and
    F_[LT_LT]^sin(φ_p−φ_TL) is missing. All of these structures are zero in the IA, so no number is affected.
    Found while preparing the arXiv replacement.
+9. **arXiv:2603.23699 (Part I) Eq. (5.7b): φ_N = 0 for parallel polarization should be π.** This was found while
+   reviewing the 2020 paper (PRC 102, 065204), whose (3.51b) has S_T cos φ_S < 0. `beam_axis_angles` had
+   copied φ_N = 0. **Fixed on 2026-11-21**; `tests/test_crosssection.py::test_parallel_beam_polarization_signs`
+   checks S_L, S_T cos φ_S and T_LT cos φ_TL against 2020 (3.51) and (3.53b), the latter with its sign corrected.
+   Same review, Part I only (fixed in the arXiv replacement, not used by taggedpd): the (4.46c) sign,
+   the T_LL term of (4.47d), and the missing F_US_T^{sinφ_S} term in (5.16). The details are in
+   `~/Dropbox/deuteron/poltag/hep3/physics_review.md`.
 
 ## Status of fixes
 
