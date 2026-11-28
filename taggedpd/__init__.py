@@ -18,6 +18,8 @@ Equation and section numbers refer to the arXiv versions. Main entry points:
 * :class:`~taggedpd.crosssection.TaggedDIS`             -- structure functions, sigma_red, dsigma, asymmetries
 * :func:`~taggedpd.inclusive.inclusive_sf`               -- unpolarized inclusive SFs / sigma_T,L of p, n, d in (W, Q^2),
                                                            Q^2 = 0 to DIS; pluggable models (alias: photoproduction)
+* :mod:`~taggedpd.tagged_photo`                         -- tagged photoproduction (Q^2 = 0) on the polarized
+                                                           deuteron in the IA, with normalization checks
 * :mod:`~taggedpd.christy_bosted`                       -- port of the Christy-Bosted F1F209 fits
 * :mod:`~taggedpd.christy_bosted21`                     -- PRELIMINARY 2021 fit (port of SIMC F1F2IN21_v1.0.f)
 """
