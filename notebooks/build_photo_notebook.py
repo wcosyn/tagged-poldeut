@@ -1,11 +1,15 @@
-"""Builds photo_observables.ipynb (plain nbformat-4 JSON, no jupyter needed).
+"""Builds photo_observables_highE.ipynb (plain nbformat-4 JSON, no jupyter needed).
 
 Notebook version of ../photo_observables.py: tagged photoproduction observables on the
 deuteron at Q^2 = 0 in the impulse approximation (taggedpd.tagged_photo).
 
-    python build_photo_notebook.py
+    python build_photo_notebook.py                     # photo_observables_highE.ipynb, E_gamma >= 0.5 GeV
+    python build_photo_notebook.py --emin 0.8 --out other.ipynb
+
+``--emin`` is the lowest photon energy [GeV] used anywhere in the notebook.
 """
 
+import argparse
 import json
 import os
 
@@ -46,6 +50,11 @@ $$
 
 Validity: $W_n$ above pion threshold, $p_T \lesssim 0.2$–$0.3$ GeV and $\alpha_p$ near 1, where
 final-state interactions are small. The plots below stay mostly in that window.
+
+**Photon energies:** only $E_\gamma \ge$ `E_MIN` = __EMIN__ GeV are used (set in the next cell).
+Near and below the Δ, the integrated IA cross section deviates more from the inclusive
+deuteron (≈14% at 0.3 GeV vs ≈1% above 0.5 GeV), because part of the spectator phase space then
+puts $W_n$ close to pion threshold, where Fermi smearing and the on-shell $W_n$ matter most.
 """),
 code(r"""
 import os, sys
@@ -66,8 +75,9 @@ model_p = TaggedDIS("AV18", tagged="p")   # spectator p, active neutron (gamma n
 model_n = TaggedDIS("AV18", tagged="n")   # spectator n, active proton  (gamma p)
 model = model_p
 
+E_MIN, E_MAX = __EMIN__, 2.5      # photon energy range used everywhere [GeV]
 E0, a0, pT0, phi0 = 1.0, 1.05, 0.10, 0.0
-E_values = np.linspace(0.30, 2.50, 150)
+E_values = np.linspace(E_MIN, E_MAX, 150)
 pT_values = np.linspace(0.001, 0.20, 200)
 alpha_values = np.linspace(0.8, 1.2, 200)
 phi_values = np.linspace(0, 2 * np.pi, 300)
@@ -116,7 +126,7 @@ md(r"""
 Number density, polarization transfer, the $F_T\leftrightarrow\sigma_T$ convention, the integrated
 cross section against the Christy–Bosted inclusive deuteron, and positivity.
 """),
-code("checks = normalization_checks()"),
+code("checks = normalization_checks(E_gamma=[E for E in (0.5, 0.8, 1.2, 2.0) if E >= E_MIN] or [E_MIN])"),
 
 md(r"""
 ## 1. Total cross sections
@@ -125,7 +135,7 @@ $\sigma_T$ (Christy–Bosted) to about 1%. This is the most important normalizat
 "Proton tagged" means the active nucleon is the **neutron**.
 """),
 code(r"""
-E_total = np.linspace(0.3, 2.5, 80)
+E_total = np.linspace(E_MIN, E_MAX, 80)
 sigma_p = np.array([total_sigma(model_p, E) for E in E_total])   # gamma n
 sigma_n = np.array([total_sigma(model_n, E) for E in E_total])   # gamma p
 sigma_total = sigma_p + sigma_n
@@ -233,9 +243,10 @@ plot(np.rad2deg(phi_values), {rf"$\theta_N={t}^\circ$": tensor_asymmetry(sf, phi
 """),
 code(r"""
 # A_T does not depend on E_gamma (F_T cancels): check numerically
-sf1, _ = structure_functions(model, 0.6, a0, pT_values)
-sf2, _ = structure_functions(model, 1.8, a0, pT_values)
-print("max |A_T(E=0.6) - A_T(E=1.8)| =",
+E_lo, E_hi = max(0.6, E_MIN), 1.8
+sf1, _ = structure_functions(model, E_lo, a0, pT_values)
+sf2, _ = structure_functions(model, E_hi, a0, pT_values)
+print(f"max |A_T(E={E_lo}) - A_T(E={E_hi})| =",
       np.max(np.abs(tensor_asymmetry(sf1, theta_N=0.5) - tensor_asymmetry(sf2, theta_N=0.5))))
 """),
 
@@ -261,7 +272,7 @@ plot(np.rad2deg(phi_values),
      r"$\phi_p-\phi_N$ [deg]", dsigma_label, r"Spin states, $\theta_N = 45^\circ$")
 """),
 code(r"""
-E_pol = np.linspace(0.3, 2.5, 40)
+E_pol = np.linspace(E_MIN, E_MAX, 40)
 s = {L: np.array([total_sigma(model_p, E, Polarization.pure_state(L, 0.0, 0.0))
                   + total_sigma(model_n, E, Polarization.pure_state(L, 0.0, 0.0)) for E in E_pol])
      for L in (1, 0, -1)}
@@ -294,7 +305,7 @@ not reliable in the tails. Use them for overall shapes, not for the high-$p_T$ r
 """),
 code(r"""
 curves_pt, curves_alpha = {}, {}
-for E in [0.5, 0.8, 1.0, 1.5, 2.0]:
+for E in [E for E in (0.5, 0.8, 1.0, 1.5, 2.0) if E >= E_MIN]:
     sf, _ = structure_functions(model, E, A, PT)
     integrand = 2 * np.pi * PT * photo_dsigma(sf, E, phi0) / A
     curves_pt[f"E = {E} GeV"] = trap(integrand, a_int, axis=0)
@@ -355,13 +366,19 @@ print(f"\nsigma p-tag = {sp:.1f} ub, n-tag = {sn:.1f} ub, total = {sp + sn:.1f} 
 ]
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--emin", type=float, default=0.5, help="lowest photon energy [GeV]")
+    ap.add_argument("--out", default="photo_observables_highE.ipynb")
+    args = ap.parse_args()
+    for c in cells:
+        c["source"] = c["source"].replace("__EMIN__", f"{args.emin:g}")
     nb = {"nbformat": 4, "nbformat_minor": 5,
           "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
                        "language_info": {"name": "python"}},
           "cells": cells}
     for i, c in enumerate(nb["cells"]):
         c["id"] = f"cell-{i}"
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "photo_observables.ipynb")
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), args.out)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(nb, f, indent=1, ensure_ascii=False)
     print("wrote", out)

@@ -26,7 +26,7 @@ Cross section (:func:`photo_dsigma`):
 
 from sigma_gammaN = 2 pi^2 alpha F_T / (p_n.k) (Hand convention, as in the Christy-Bosted
 fit) and p_n.k = (2 - alpha_p)/2 p_D.k. :func:`normalization_checks` verifies this against
-the inclusive deuteron sigma_T. Notebook: notebooks/photo_observables.ipynb.
+the inclusive deuteron sigma_T. Notebook: notebooks/photo_observables_highE.ipynb.
 """
 
 from __future__ import annotations
@@ -357,7 +357,7 @@ def normalization_checks(wavefunction="AV18", E_gamma=(0.5, 0.8, 1.2), A1=None,
 
 if __name__ == "__main__":
     # python taggedpd/tagged_photo.py  or  python -m taggedpd.tagged_photo
-    # (plots: notebooks/photo_observables.ipynb)
+    # (plots: notebooks/photo_observables_highE.ipynb)
     checks = normalization_checks()
     if not all(ok for _, _, ok in checks.values()):
         print("WARNING: some normalization checks failed")
